@@ -1,0 +1,1264 @@
+@font-face {
+  font-family: 'Chakra Petch';
+  src: url('assets/fonts/ChakraPetch-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Varela Round';
+  src: url('assets/fonts/VarelaRound-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background: #162238;
+  font-family: 'Varela Round', 'Segoe UI', system-ui, sans-serif;
+  color: #f8fafc;
+}
+
+#game-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  display: block;
+  touch-action: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==================== TITLE OVERLAY ==================== */
+#title-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 28px 20px calc(28px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.15) 0%, rgba(15, 23, 42, 0.35) 55%, rgba(15, 23, 42, 0.88) 100%);
+  z-index: 30;
+}
+
+.title-panel {
+  width: min(640px, 94vw);
+  text-align: center;
+  padding: 24px 28px;
+  border-radius: 18px;
+  background: rgba(18, 26, 38, 0.82);
+  border: 1.5px solid rgba(251, 191, 36, 0.45);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+}
+
+#title-heading {
+  font-family: 'Chakra Petch', 'Segoe UI', sans-serif;
+  font-size: clamp(28px, 5vw, 44px);
+  letter-spacing: 1.5px;
+  color: #fbbf24;
+  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.65);
+}
+
+#title-sub {
+  margin-top: 6px;
+  font-size: 15px;
+  color: #e2e8f0;
+}
+
+.title-cta-row {
+  margin-top: 18px;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.cta-primary {
+  font-family: 'Chakra Petch', 'Segoe UI', sans-serif;
+  font-size: 18px;
+  letter-spacing: 0.6px;
+  padding: 12px 32px;
+  min-height: 46px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  color: #111827;
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.cta-primary:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+
+.cta-secondary {
+  font-family: 'Chakra Petch', 'Segoe UI', sans-serif;
+  font-size: 14px;
+  padding: 10px 18px;
+  min-height: 46px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(30, 41, 59, 0.85);
+  color: #f8fafc;
+  cursor: pointer;
+}
+
+#title-controls {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #cbd5e1;
+}
+
+#title-controls span {
+  background: rgba(255, 255, 255, 0.08);
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* ==================== LIVE HUD ==================== */
+#hud-root {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+
+.hud-top-left {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  left: max(56px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 340px;
+}
+
+.hud-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(6px);
+  font-size: 14px;
+}
+
+#hud-district {
+  font-family: 'Chakra Petch', 'Segoe UI', sans-serif;
+  color: #fbbf24;
+  font-size: 15px;
+}
+
+#hud-daytime {
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+#hud-cash {
+  margin-left: auto;
+  font-family: 'Chakra Petch', 'Segoe UI', sans-serif;
+  color: #4ade80;
+  font-size: 16px;
+}
+
+#hud-order-card {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.8);
+  border-left: 4px solid #fbbf24;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(6px);
+  font-size: 13px;
+}
+
+.order-top {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 5px;
+}
+
+.order-addr {
+  font-size: 14px;
+  color: #f8fafc;
+  margin-bottom: 4px;
+}
+
+.order-meta {
+  display: flex;
+  gap: 12px;
+  color: #cbd5e1;
+  font-size: 12.5px;
+}
+
+.order-empty {
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-family: 'Chakra Petch', 'Segoe UI', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.4px;
+}
+
+.badge-amber { background: #f59e0b; color: #111827; }
+.badge-blue { background: #38bdf8; color: #0f172a; }
+.badge-gold { background: #facc15; color: #111827; }
+.badge-dark { background: rgba(255, 255, 255, 0.15); color: #f8fafc; }
+
+.hud-top-right {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 440px;
+  pointer-events: auto;
+}
+
+.hud-btn {
+  font-family: 'Chakra Petch', 'Segoe UI', sans-serif;
+  font-size: 13px;
+  padding: 8px 12px;
+  min-height: 38px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(15, 23, 42, 0.8);
+  color: #f8fafc;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: background 0.12s ease;
+}
+
+.hud-btn:hover {
+  background: rgba(30, 41, 59, 0.95);
+}
+
+.hud-btn-accent {
+  background: linear-gradient(135deg, #fbbf24, #d97706);
+  color: #111827;
+  border-color: #fbbf24;
+}
+
+/* Bottom-Left Minimap + Speedometer (matching reference image) */
+.hud-bottom-left {
+  position: absolute;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: max(16px, env(safe-area-inset-left));
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.minimap-frame {
+  width: 156px;
+  height: 112px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  background: #1b2634;
+}
+
+#minimap-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.speedo-box {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.72);
+  border-radius: 50%;
+  backdrop-filter: blur(4px);
+}
+
+.speedo-svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+
+#speed-val {
+  font-family: 'Chakra Petch', 'Segoe UI', sans-serif;
+  font-size: 21px;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.speed-unit {
+  font-size: 9.5px;
+  color: #cbd5e1;
+  letter-spacing: 0.5px;
+}
+
+/* Bottom-Right Fuel & Condition Bars (matching reference image) */
+.hud-bottom-right {
+  position: absolute;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  right: max(16px, env(safe-area-inset-right));
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(6px);
+  min-width: 172px;
+}
+
+.meter-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Chakra Petch', 'Segoe UI', sans-serif;
+  font-size: 12px;
+}
+
+.meter-track {
+  flex: 1;
+  height: 9px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.meter-fill {
+  height: 100%;
+  border-radius: 6px;
+  transition: width 0.15s linear;
+}
+
+#fuel-fill { background: linear-gradient(90deg, #f59e0b, #fde047); }
+#cond-fill { background: linear-gradient(90deg, #22c55e, #4ade80); }
+
+/* Center-bottom interaction prompt */
+#interact-prompt {
+  position: absolute;
+  bottom: 96px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 2px solid #fbbf24;
+  font-family: 'Chakra Petch', 'Segoe UI', sans-serif;
+  font-size: 15px;
+  color: #fbbf24;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+/* Toast notifications */
+#toast-container {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 40;
+  pointer-events: none;
+}
+
+.toast-item {
+  padding: 9px 18px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 13.5px;
+  color: #f8fafc;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.toast-good { border-color: #4ade80; color: #dcfce7; }
+.toast-warn { border-color: #f87171; color: #fee2e2; }
+.toast-out { opacity: 0; transform: translateY(-8px); }
+
+/* ==================== COURIER PHONE MODAL ==================== */
+#courier-phone {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 15, 26, 0.65);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 35;
+  padding: 16px;
+  pointer-events: auto;
+}
+
+.phone-shell {
+  width: min(720px, 95vw);
+  max-height: 86dvh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  background: #111827;
+  border: 2px solid rgba(251, 191, 36, 0.45);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+}
+
+.phone-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  background: #1e293b;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  flex-shrink: 0;
+}
+
+.phone-brand {
+  font-family: 'Chakra Petch', 'Segoe UI', sans-serif;
+  font-size: 17px;
+  color: #fbbf24;
+}
+
+#phone-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 10px 14px;
+  background: #0f172a;
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+
+.phone-tab {
+  font-family: 'Chakra Petch', 'Segoe UI', sans-serif;
+  font-size: 13px;
+  padding: 8px 14px;
+  min-height: 38px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #1e293b;
+  color: #cbd5e1;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.phone-tab.active {
+  background: #fbbf24;
+  color: #111827;
+  border-color: #fbbf24;
+}
+
+#phone-body {
+  padding: 14px 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.p-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+}
+
+.p-card {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.p-card-highlight {
+  border-color: #fbbf24;
+  background: rgba(251, 191, 36, 0.1);
+}
+
+.p-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.p-part-row {
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.p-part-row:last-child {
+  border-bottom: none;
+}
+
+.p-big {
+  font-family: 'Chakra Petch', 'Segoe UI', sans-serif;
+  font-size: 22px;
+  color: #4ade80;
+  margin: 4px 0;
+}
+
+.p-money {
+  font-family: 'Chakra Petch', 'Segoe UI', sans-serif;
+  color: #4ade80;
+  font-size: 16px;
+}
+
+.p-sub {
+  font-size: 13px;
+  color: #cbd5e1;
+  margin-top: 4px;
+}
+
+.p-muted {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.p-warn {
+  font-size: 13px;
+  color: #f87171;
+  margin-top: 4px;
+}
+
+.p-sec-title {
+  font-family: 'Chakra Petch', 'Segoe UI', sans-serif;
+  font-size: 13.5px;
+  color: #fbbf24;
+  margin-top: 6px;
+}
+
+.p-actions {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+
+.p-btn {
+  font-family: 'Chakra Petch', 'Segoe UI', sans-serif;
+  font-size: 12.5px;
+  padding: 7px 12px;
+  min-height: 36px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: #334155;
+  color: #f8fafc;
+  cursor: pointer;
+}
+
+.p-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.p-btn-primary {
+  background: #38bdf8;
+  color: #0f172a;
+  border-color: #38bdf8;
+}
+
+.p-btn-gold {
+  background: #fbbf24;
+  color: #111827;
+  border-color: #fbbf24;
+}
+
+.p-btn-danger {
+  background: #ef4444;
+  color: #ffffff;
+  border-color: #ef4444;
+}
+
+.cosmetic-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.cosmetic-row:last-child {
+  border-bottom: none;
+}
+
+.swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+
+.color-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.65);
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.color-dot-active {
+  border-color: #fbbf24;
+  transform: scale(1.14);
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.45);
+}
+
+@media (pointer: coarse) {
+  .p-btn,
+  .phone-tab,
+  .hud-btn {
+    min-height: 44px;
+  }
+  .color-dot {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+/* Live HUD status pills & warnings */
+#hud-status-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.status-pill {
+  font-family: 'Chakra Petch', 'Segoe UI', sans-serif;
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #e2e8f0;
+}
+
+.status-pill-warn {
+  background: rgba(153, 27, 27, 0.9);
+  border-color: #f87171;
+  color: #fef2f2;
+}
+
+.status-pill-info {
+  background: rgba(12, 74, 110, 0.9);
+  border-color: #38bdf8;
+  color: #e0f2fe;
+}
+
+.meter-pct {
+  min-width: 32px;
+  text-align: right;
+  font-size: 11px;
+  color: #e2e8f0;
+}
+
+.meter-warn {
+  background: linear-gradient(90deg, #dc2626, #f87171) !important;
+}
+
+.order-urgent {
+  border-left-color: #ef4444 !important;
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.35);
+}
+
+.badge-red {
+  background: #ef4444;
+  color: #ffffff;
+}
+
+/* ==================== 3D INTERIOR OVERLAY ==================== */
+#interior-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+  z-index: 25;
+}
+
+.interior-panel {
+  pointer-events: auto;
+  width: min(390px, 92vw);
+  max-height: 84dvh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.86);
+  border: 1.5px solid rgba(251, 191, 36, 0.55);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+
+.interior-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  background: rgba(30, 41, 59, 0.9);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  flex-shrink: 0;
+}
+
+.interior-title {
+  font-family: 'Chakra Petch', 'Segoe UI', sans-serif;
+  font-size: 16px;
+  color: #fbbf24;
+}
+
+.interior-atmos {
+  font-size: 12px;
+  color: #cbd5e1;
+  margin-top: 2px;
+}
+
+#interior-body {
+  padding: 12px 14px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.interior-header-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.interior-panel.is-collapsed #interior-body {
+  display: none;
+}
+
+/* ==================== SETTINGS CONTROLS ==================== */
+.setting-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.setting-seg-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.setting-seg-btn {
+  flex: 1 1 92px;
+  min-height: 44px;
+  font-family: 'Chakra Petch', 'Segoe UI', sans-serif;
+  font-size: 13px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: #0f172a;
+  color: #cbd5e1;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.setting-seg-btn.active {
+  background: #fbbf24;
+  color: #111827;
+  border-color: #fbbf24;
+  font-weight: 700;
+}
+
+.setting-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.setting-range {
+  flex: 1;
+  height: 36px;
+  accent-color: #fbbf24;
+  cursor: pointer;
+}
+
+.setting-val {
+  font-family: 'Chakra Petch', 'Segoe UI', sans-serif;
+  font-size: 14px;
+  color: #fbbf24;
+  min-width: 48px;
+  text-align: right;
+}
+
+/* ==================== MOBILE TOUCH CONTROLS ==================== */
+#mobile-controls {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 18;
+  --touch-scale: 1;
+  --touch-opacity: 0.85;
+}
+
+#touch-drive-layer,
+#touch-interior-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.touch-zone-left {
+  position: fixed;
+  left: max(14px, env(safe-area-inset-left));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  pointer-events: none;
+  transform: scale(var(--touch-scale));
+  transform-origin: bottom left;
+  opacity: var(--touch-opacity);
+}
+
+.touch-zone-right {
+  position: fixed;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: none;
+  transform: scale(var(--touch-scale));
+  transform-origin: bottom right;
+  opacity: var(--touch-opacity);
+}
+
+.touch-steer-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.touch-btn {
+  pointer-events: auto;
+  touch-action: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-family: 'Chakra Petch', 'Segoe UI', sans-serif;
+  color: #f8fafc;
+  background: rgba(15, 23, 42, 0.84);
+  border: 2px solid rgba(251, 191, 36, 0.55);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+  transition: transform 0.08s ease, background 0.08s ease, border-color 0.08s ease;
+}
+
+.touch-btn.is-pressed {
+  transform: scale(0.93);
+  background: rgba(251, 191, 36, 0.92);
+  color: #0f172a;
+  border-color: #fde68a;
+}
+
+.touch-steer-btn {
+  width: 68px;
+  height: 68px;
+  border-radius: 18px;
+  font-size: 26px;
+}
+
+.touch-joystick {
+  pointer-events: auto;
+  touch-action: none;
+  position: relative;
+  width: 126px;
+  height: 126px;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.78);
+  border: 2px solid rgba(251, 191, 36, 0.55);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.touch-joystick.is-pressed {
+  border-color: #fbbf24;
+  background: rgba(15, 23, 42, 0.9);
+}
+
+.touch-joy-ring {
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(255, 255, 255, 0.24);
+  pointer-events: none;
+}
+
+.touch-joy-tag {
+  position: absolute;
+  top: 8px;
+  font-family: 'Chakra Petch', 'Segoe UI', sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.6px;
+  color: rgba(251, 191, 36, 0.85);
+  pointer-events: none;
+}
+
+.touch-joy-knob {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #fbbf24, #d97706);
+  color: #0f172a;
+  font-family: 'Chakra Petch', 'Segoe UI', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.touch-action-strip {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.touch-action-btn {
+  min-width: 48px;
+  min-height: 46px;
+  padding: 5px 8px;
+  border-radius: 12px;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.tbtn-key {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  color: #fbbf24;
+}
+
+.touch-btn.is-pressed .tbtn-key,
+.touch-btn.is-pressed .tbtn-label,
+.touch-btn.is-pressed .tbtn-icon {
+  color: #0f172a;
+}
+
+.tbtn-label {
+  font-size: 10px;
+  line-height: 1.05;
+  letter-spacing: 0.2px;
+  color: #e2e8f0;
+  white-space: nowrap;
+}
+
+.tbtn-icon {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.touch-btn-highlight {
+  border-color: #fbbf24;
+  background: rgba(217, 119, 6, 0.88);
+  box-shadow: 0 0 18px rgba(251, 191, 36, 0.55);
+}
+
+.touch-btn-highlight .tbtn-key,
+.touch-btn-highlight .tbtn-label {
+  color: #ffffff;
+}
+
+.touch-btn-warn {
+  border-color: #f87171;
+  background: rgba(185, 28, 28, 0.9);
+  box-shadow: 0 0 16px rgba(239, 68, 68, 0.55);
+}
+
+.touch-pedal-row {
+  display: flex;
+  gap: 9px;
+  align-items: flex-end;
+}
+
+.touch-pedal-btn {
+  width: 68px;
+  height: 76px;
+  border-radius: 16px;
+}
+
+.touch-gas-btn {
+  border-color: #4ade80;
+  background: rgba(20, 83, 45, 0.84);
+}
+
+.touch-gas-btn .tbtn-icon {
+  color: #4ade80;
+}
+
+.touch-brake-btn {
+  border-color: #f87171;
+  background: rgba(127, 29, 29, 0.84);
+}
+
+.touch-brake-btn .tbtn-icon {
+  color: #fca5a5;
+}
+
+.touch-boost-btn {
+  width: 52px;
+  height: 58px;
+  border-radius: 14px;
+  border-color: #38bdf8;
+  background: rgba(12, 74, 110, 0.84);
+}
+
+.touch-boost-btn .tbtn-icon {
+  color: #7dd3fc;
+}
+
+/* Interior touch look hint & exit button */
+.touch-look-hint {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  left: max(56px, env(safe-area-inset-left));
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  font-family: 'Chakra Petch', 'Segoe UI', sans-serif;
+  font-size: 12px;
+  color: #fde68a;
+  pointer-events: none;
+}
+
+.touch-interior-actions {
+  position: fixed;
+  left: max(154px, calc(env(safe-area-inset-left) + 146px));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  pointer-events: none;
+  transform: scale(var(--touch-scale));
+  transform-origin: bottom left;
+  opacity: var(--touch-opacity);
+}
+
+/* ==================== ZERO-OVERLAP HUD REFLOW WHEN TOUCH CONTROLS ACTIVE ==================== */
+body.touch-controls-active .hud-top-right {
+  max-width: calc(100vw - 310px);
+  flex-wrap: nowrap;
+  gap: 5px;
+}
+
+body.touch-controls-active .hud-top-right .hud-btn {
+  padding: 6px 9px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+body.touch-controls-active .hud-bottom-left {
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: max(10px, env(safe-area-inset-bottom));
+  gap: 8px;
+  align-items: center;
+}
+
+body.touch-controls-active .minimap-frame {
+  width: 102px;
+  height: 70px;
+}
+
+body.touch-controls-active .speedo-box {
+  width: 58px;
+  height: 58px;
+}
+
+body.touch-controls-active #speed-val {
+  font-size: 17px;
+}
+
+body.touch-controls-active .hud-bottom-right {
+  bottom: auto;
+  top: max(62px, calc(env(safe-area-inset-top) + 52px));
+  right: max(14px, env(safe-area-inset-right));
+  min-width: 138px;
+  padding: 7px 10px;
+  gap: 5px;
+}
+
+body.touch-controls-active #interact-prompt {
+  bottom: max(92px, calc(env(safe-area-inset-bottom) + 84px));
+  font-size: 13px;
+  padding: 7px 14px;
+}
+
+body.touch-interior-active #interior-overlay {
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding-top: max(48px, calc(env(safe-area-inset-top) + 38px));
+}
+
+body.touch-interior-active .interior-panel {
+  width: min(330px, 54vw);
+  max-height: calc(100dvh - 70px);
+}
+
+/* Landscape phone optimization (e.g. 844x390) */
+@media (max-width: 960px) {
+  .hud-top-left {
+    max-width: 245px;
+    left: max(52px, env(safe-area-inset-left));
+    top: max(8px, env(safe-area-inset-top));
+    gap: 5px;
+  }
+  .hud-strip {
+    padding: 5px 10px;
+    font-size: 12.5px;
+  }
+  #hud-order-card {
+    padding: 7px 10px;
+    font-size: 11.5px;
+  }
+  .order-addr {
+    font-size: 12.5px;
+  }
+  .hud-top-right {
+    top: max(8px, env(safe-area-inset-top));
+    right: max(10px, env(safe-area-inset-right));
+    gap: 5px;
+    max-width: 480px;
+  }
+  .minimap-frame { width: 120px; height: 86px; }
+  .hud-bottom-left { bottom: max(10px, env(safe-area-inset-bottom)); }
+  .hud-bottom-right { min-width: 146px; padding: 7px 10px; }
+  .hud-btn { font-size: 12px; padding: 6px 9px; min-height: 36px; }
+  #toast-container {
+    top: max(56px, calc(env(safe-area-inset-top) + 48px));
+    bottom: auto;
+    max-width: 280px;
+  }
+  .toast-item { font-size: 11.5px; padding: 5px 10px; text-align: center; }
+  #courier-phone {
+    padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  }
+  .phone-shell {
+    max-height: 92dvh;
+  }
+}
+
+/* Compact landscape height (e.g. phone 390px tall) */
+@media (max-height: 450px) {
+  .title-panel {
+    padding: 14px 18px;
+  }
+  #title-heading {
+    font-size: 26px;
+  }
+  #title-sub {
+    font-size: 13px;
+  }
+  .title-cta-row {
+    margin-top: 10px;
+  }
+  #title-controls {
+    margin-top: 8px;
+    font-size: 11px;
+  }
+  .touch-steer-btn {
+    width: 62px;
+    height: 62px;
+  }
+  .touch-joystick {
+    width: 112px;
+    height: 112px;
+  }
+  .touch-pedal-btn {
+    width: 62px;
+    height: 68px;
+  }
+  .touch-boost-btn {
+    width: 48px;
+    height: 52px;
+  }
+  .touch-action-btn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 4px 6px;
+  }
+}
+
+/* Portrait phone layout (e.g. 390x844) */
+@media (max-width: 560px) {
+  body.touch-controls-active .hud-bottom-left {
+    left: max(12px, env(safe-area-inset-left));
+    transform: none;
+    bottom: max(168px, calc(env(safe-area-inset-bottom) + 162px));
+  }
+  body.touch-controls-active .hud-bottom-right {
+    top: auto;
+    bottom: max(168px, calc(env(safe-area-inset-bottom) + 162px));
+    right: max(12px, env(safe-area-inset-right));
+  }
+  body.touch-controls-active #interact-prompt {
+    bottom: max(252px, calc(env(safe-area-inset-bottom) + 244px));
+  }
+  body.touch-interior-active .interior-panel {
+    width: min(350px, 92vw);
+    max-height: 46dvh;
+  }
+  .touch-steer-btn {
+    width: 58px;
+    height: 58px;
+  }
+  .touch-pedal-btn {
+    width: 58px;
+    height: 68px;
+  }
+}

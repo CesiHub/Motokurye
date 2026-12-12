@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="pillowfort:mobile-ready">
+    <title>MotoKurye: İstanbul</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://www.gstatic.com/pillowfort/storage/v1.js" crossorigin="anonymous"></script><script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/",
+          "@dimforge/rapier3d-compat": "https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/dist/rapier.mjs"
+        }
+      }
+    </script>
+    <script src="https://www.gstatic.com/pillowfort/touch-gamepad/v1.js" crossorigin="anonymous"></script>
+  </head>
+  <body>
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Title Overlay over live sunlit 3D Istanbul street -->
+    <div id="title-overlay">
+      <div class="title-panel">
+        <h1 id="title-heading">MOTOKURYE: İSTANBUL</h1>
+        <p id="title-sub">Açık Dünya Kurye, Yaşam &amp; İşletme Simülasyonu</p>
+        <div class="title-cta-row">
+          <button id="btn-start" class="cta-primary">Vardiyaya Başla</button>
+          <button id="btn-title-settings" class="cta-secondary">⚙️ Ayarlar</button>
+          <button id="btn-title-lang" class="cta-secondary">TR / EN</button>
+        </div>
+        <div id="title-controls"></div>
+      </div>
+    </div>
+
+    <!-- Live Driving HUD -->
+    <div id="hud-root" class="hidden">
+      <div class="hud-top-left">
+        <div class="hud-strip">
+          <span id="hud-district">Fatih</span>
+          <span id="hud-daytime">Gün 1 · Sabah</span>
+          <span id="hud-cash">₺2.850</span>
+        </div>
+        <div id="hud-order-card"></div>
+        <div id="hud-status-pills"></div>
+      </div>
+
+      <div class="hud-top-right">
+        <button id="btn-phone" class="hud-btn hud-btn-accent">📱 Telefon (P)</button>
+        <button id="btn-settings" class="hud-btn" title="Ayarlar">⚙️</button>
+        <button id="btn-cam" class="hud-btn">🎥 3. Şahıs</button>
+        <button id="btn-weather" class="hud-btn">☁️ Açık</button>
+        <button id="btn-time" class="hud-btn">🕒 Sabah</button>
+        <button id="btn-lang" class="hud-btn">TR</button>
+        <button id="btn-music" class="hud-btn" title="Müzik">🎵</button>
+        <button id="btn-mute" class="hud-btn" title="Ses">🔊</button>
+      </div>
+
+      <div id="interact-prompt" class="hidden"></div>
+
+      <!-- Bottom-left Minimap + Speedometer -->
+      <div class="hud-bottom-left">
+        <div class="minimap-frame">
+          <canvas id="minimap-canvas" width="220" height="160"></canvas>
+        </div>
+        <div class="speedo-box">
+          <svg class="speedo-svg" viewBox="0 0 72 72">
+            <circle cx="36" cy="36" r="30" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="5" />
+            <circle id="speed-arc" cx="36" cy="36" r="30" fill="none" stroke="#fbbf24" stroke-width="5" stroke-dasharray="188.5" stroke-dashoffset="188.5" stroke-linecap="round" />
+          </svg>
+          <span id="speed-val">0</span>
+          <span class="speed-unit">KM/S</span>
+        </div>
+      </div>
+
+      <!-- Bottom-right Fuel & Condition -->
+      <div class="hud-bottom-right">
+        <div class="meter-row">
+          <span>⛽</span>
+          <div class="meter-track"><div id="fuel-fill" class="meter-fill" style="width: 92%"></div></div>
+          <span id="fuel-pct" class="meter-pct">92%</span>
+        </div>
+        <div class="meter-row">
+          <span>🔧</span>
+          <div class="meter-track"><div id="cond-fill" class="meter-fill" style="width: 96%"></div></div>
+          <span id="cond-pct" class="meter-pct">96%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Mobile Touch Controls (Driving + 3D Interiors) -->
+    <div id="mobile-controls" class="hidden">
+      <!-- Driving Touch Layer -->
+      <div id="touch-drive-layer" class="hidden">
+        <!-- Left Steering Zone -->
+        <div class="touch-zone-left">
+          <div id="touch-steer-buttons" class="touch-steer-row">
+            <button id="tbtn-left" class="touch-btn touch-steer-btn" type="button" aria-label="Left">◀</button>
+            <button id="tbtn-right" class="touch-btn touch-steer-btn" type="button" aria-label="Right">▶</button>
+          </div>
+          <div id="touch-steer-joystick" class="touch-joystick hidden" aria-label="Steering Stick">
+            <div class="touch-joy-ring"></div>
+            <div id="touch-steer-knob" class="touch-joy-knob">◀▶</div>
+          </div>
+        </div>
+
+        <!-- Right Pedals + Ergonomic Action Cluster -->
+        <div class="touch-zone-right">
+          <div class="touch-action-strip">
+            <button id="tbtn-interact" class="touch-btn touch-action-btn" type="button">
+              <span class="tbtn-key">E</span>
+              <span class="tbtn-label">Etkileş</span>
+            </button>
+            <button id="tbtn-cam" class="touch-btn touch-action-btn" type="button">
+              <span class="tbtn-key">C</span>
+              <span class="tbtn-label">Kamera</span>
+            </button>
+            <button id="tbtn-phone" class="touch-btn touch-action-btn" type="button">
+              <span class="tbtn-key">P</span>
+              <span class="tbtn-label">Telefon</span>
+            </button>
+            <button id="tbtn-recover" class="touch-btn touch-action-btn" type="button">
+              <span class="tbtn-key">R</span>
+              <span class="tbtn-label">Kurtar</span>
+            </button>
+          </div>
+          <div class="touch-pedal-row">
+            <button id="tbtn-brake" class="touch-btn touch-pedal-btn touch-brake-btn" type="button">
+              <span class="tbtn-icon">■</span>
+              <span class="tbtn-label">FREN / R</span>
+            </button>
+            <button id="tbtn-boost" class="touch-btn touch-boost-btn" type="button">
+              <span class="tbtn-icon">⚡</span>
+              <span class="tbtn-label">TURBO</span>
+            </button>
+            <button id="tbtn-gas" class="touch-btn touch-pedal-btn touch-gas-btn" type="button">
+              <span class="tbtn-icon">▲</span>
+              <span class="tbtn-label">GAZ</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3D Interior Touch Layer -->
+      <div id="touch-interior-layer" class="hidden">
+        <div id="touch-look-hint" class="touch-look-hint">Bakmak için ekrana sürükle</div>
+        <div class="touch-zone-left">
+          <div id="touch-walk-joystick" class="touch-joystick touch-walk-joystick" aria-label="Walk Stick">
+            <div class="touch-joy-ring"></div>
+            <span class="touch-joy-tag">YÜRÜ</span>
+            <div id="touch-walk-knob" class="touch-joy-knob">✥</div>
+          </div>
+        </div>
+        <div class="touch-interior-actions">
+          <button id="tbtn-interior-exit" class="touch-btn touch-action-btn touch-btn-highlight" type="button">
+            <span class="tbtn-key">E</span>
+            <span class="tbtn-label">Çık (E)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3D Interior Management Overlay -->
+    <div id="interior-overlay" class="hidden">
+      <div class="interior-panel" id="interior-panel">
+        <div class="interior-header">
+          <div>
+            <div id="interior-title" class="interior-title">Kurye Evi</div>
+            <div id="interior-atmos" class="interior-atmos">Gün 1 · Sabah · Açık</div>
+          </div>
+          <div class="interior-header-btns">
+            <button id="btn-interior-toggle" class="p-btn">Gizle</button>
+            <button id="btn-interior-exit" class="p-btn p-btn-danger">Sokağa Çık (E)</button>
+          </div>
+        </div>
+        <div id="interior-body"></div>
+      </div>
+    </div>
+
+    <!-- Courier Phone Overlay -->
+    <div id="courier-phone" class="hidden">
+      <div class="phone-shell">
+        <div class="phone-header">
+          <span class="phone-brand">📱 MOTOKURYE OS · İSTANBUL</span>
+          <button id="btn-phone-close" class="p-btn p-btn-danger">Kapat (P)</button>
+        </div>
+        <div id="phone-tabs"></div>
+        <div id="phone-body"></div>
+      </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <script type="module" src="dist/bundle.js"></script>
+  </body>
+</html>
